@@ -1,17 +1,19 @@
-pkgbase = glsl-language-server
+pkgbase = glsl-language-server-git
 	pkgdesc = A language server implementation for GLSL
-	pkgver = 0.5.0
+	pkgver = 0.6.0.r0.ga3750ed
 	pkgrel = 1
-	url = https://github.com/svenstaro/glsl-language-server
+	url = https://github.com/Denzy7/glsl-language-server
 	arch = x86_64
 	license = MIT
 	makedepends = cmake
 	makedepends = git
-	makedepends = ninja
-	makedepends = python
+	makedepends = nlohmann-json
+	makedepends = fmt
+	makedepends = cli11
 	depends = gcc-libs
 	depends = glibc
-	source = git+https://github.com/svenstaro/glsl-language-server#tag=0.5.0
+	depends = spirv-tools
+	source = git+https://github.com/Denzy7/glsl-language-server
 	sha512sums = SKIP
 
-pkgname = glsl-language-server
+pkgname = glsl-language-server-git

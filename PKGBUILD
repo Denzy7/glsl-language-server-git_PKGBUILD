@@ -1,37 +1,44 @@
 # Maintainer: Sven-Hendrik Haase <svenstaro@archlinux.org>
-pkgname=glsl-language-server
-pkgver=0.5.0
+_pkgname_src=glsl-language-server
+pkgname="${_pkgname_src}-git"
+_pkgver_rel=0.6.0
+pkgver=0.6.0.r0.ga3750ed
 pkgrel=1
 pkgdesc="A language server implementation for GLSL"
 arch=('x86_64')
-url="https://github.com/svenstaro/glsl-language-server"
+url="https://github.com/Denzy7/glsl-language-server"
 license=(MIT)
-depends=('gcc-libs' 'glibc')
-makedepends=('cmake' 'git' 'ninja' 'python')
-source=(git+https://github.com/svenstaro/glsl-language-server#tag=$pkgver)
+depends=('gcc-libs' 'glibc' 'spirv-tools')
+makedepends=('cmake' 'git' 'nlohmann-json' 'fmt' 'cli11')
+source=("git+https://github.com/Denzy7/glsl-language-server")
 sha512sums=('SKIP')
 
-prepare() {
-  cd "$pkgname"
+pkgver() {
+  cd "$_pkgname_src"
+  git describe --tags --long --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
 
-  git submodule update --init
+prepare() {
+  cd "$_pkgname_src"
+  git submodule update --init --depth 1 externals/glslang
 }
 
 build() {
-  cd "$pkgname"
-
+  cd "$_pkgname_src"
   cmake \
     -Bbuild \
-    -GNinja \
+    -DUSE_SYSTEM_LIBS=1 \
+    -DHTTP_SUPPORT=0 \
+    -DALLOW_EXTERNAL_SPIRV_TOOLS=1 \
     -DCMAKE_INSTALL_PREFIX=/usr
-  ninja -C build
+  cmake --build build
+  cmake --install build --prefix out
 }
 
 package() {
-  cd "$pkgname"
-
-  DESTDIR="$pkgdir/" ninja -C build install
-  install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+  cd "$_pkgname_src"
+  cp -r "out" "$pkgdir/usr"
+  install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$_pkgname_src/LICENSE
 }
 
 # vim:set ts=2 sw=2 et:
